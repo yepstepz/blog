@@ -24,3 +24,15 @@
     margin-bottom: calc(var(--default-size) * 2);
   }
 }
+
+.shortWrapper {
+  gap: 0.6em;
+}
+.date {
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .shortWrapper {
+    gap: 0;
+  }
+}

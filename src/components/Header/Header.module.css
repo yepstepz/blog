@@ -49,6 +49,15 @@
   align-items: center;
 }
 
+@media (max-width: 900px) {
+  .topMenuItem a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+}
+
 @media (max-width: 600px) {
   .logo {
     display: none;
@@ -63,13 +72,22 @@
     top: 0;
     background: var(--bg-color);
     z-index: 3;
-    max-height: var(--header-height);
-    padding: 0 1rem;
+
+    padding: 4px 1rem;
   }
 }
 
 @media (max-width: 414px) {
   .innerHeader {
-    padding: calc(var(--default-size) * 1);
+    padding: 4px 12px;
+  }
+}
+
+@media (max-width: 370px) {
+  .topMenuItem:not(:last-child) {
+    margin-right: 10px;
+  }
+  .topMenu {
+    font-size: 14px;
   }
 }

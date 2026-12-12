@@ -33,11 +33,11 @@
   justify-content: center;
 }
 
-label:has(.Checkbox:focus-visible) {
+.Toggler:has(.Checkbox:focus-visible) {
   outline: 1px solid var(--outline-border);
 }
 
-.TogglerActive::before {
+:global(html[data-theme='dark']) .Toggler::before {
   content: '';
   transform: translateX(16px);
 }
@@ -45,10 +45,18 @@ label:has(.Checkbox:focus-visible) {
 .TogglerWrapper {
   display: flex;
   align-items: center;
+  cursor: pointer;
 }
 
 .TogglerEmotion {
   margin-left: 4px;
   line-height: 1;
   font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .TogglerWrapper {
+    min-height: 44px;
+    flex-shrink: 0;
+  }
 }

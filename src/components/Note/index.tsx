@@ -1,78 +1,78 @@
-import {PName} from '@components/Partials/microformats/p-name';
-import styles from './Note.module.css';
 import cn from 'classnames';
 import Link from 'next/link';
-import {HCard} from '@components/Partials/microformats/h-card';
-import {TimePublished} from '@components/Partials/microformats/dt-published';
-import { Note } from "@/../payload-types";
+import type { Entry } from '@/lib/content';
+import { Mdx } from '../Mdx';
+import { Tags } from '../Tags';
+import styles from './Note.module.css';
+import author from './h-card.module.css';
+import dates from './dt-published.module.css';
+import name from './p-name.module.css';
+import replies from './in-reply-to.module.css';
+import syndicated from './u-syndication.module.css';
 
-import { serialize as serializeManually } from '../../lib/serialize';
-import { NotesContent } from "@components/Note/notes-content";
-import { Reactions } from "@components/Reactions";
-import { Comments } from "@components/Comments";
-import Tags from '@components/Partials/Tags';
-import { USyndication } from "@components/Partials/microformats/u-syndication";
-import { useLivePreview } from '@payloadcms/live-preview-react'
+type Props = { note: Entry; embedded?: boolean; preview?: boolean };
 
-export default function NoteComponent({
-  title,
-  createdAt,
-  oldDate,
-  tags,
-  slug,
-  content,
-  comments,
-  replyContexts = {},
-  socialMessages,
-  limit,
-  reactions,
-  embedded = false
-}: Note & {
-  reactions?: any
-  replyContexts?: any
-  socialMessages?: any
-  comments?: any
-  limit?: any
-  embedded?: boolean
-}) {
-  const url = `/notes/${slug}`;
-
+export function Note({ note, embedded, preview }: Props) {
+  const { title, showTitle, slug, date, content, reply, syndication, tags } = note;
+  const url = '/notes/' + slug;
+  const cut = preview ? content.indexOf('{/* more */}') : -1;
   return (
-    <>
-      <NotesContent embedded={embedded} replyContexts={replyContexts}>
-        {title.visibility ? <PName as="a" href={url} title={title.text}/> : ''}
-        <div className="block-content--sm inner--sm">
-          <div className={styles.content}>
-            {serializeManually(content?.root || {}, {url}, limit)}
-          </div>
+    <article
+      className={cn(
+        'h-entry',
+        styles.wrapper,
+        embedded ? styles.wrapperEmbedded : styles.wrapperList,
+      )}
+    >
+      {reply && (
+        <div className={replies.replyWrapper}>
+          in reply to{' '}
+          <a className="u-in-reply-to" href={reply.url}>
+            {reply.title}
+          </a>
         </div>
-        <div className={cn('block-links inner--sm', styles.infoWrapper)}>
-          {reactions?._all > 0 && (
-            <a href={`${url}/#comments`} className={styles.commentsButton}>
-              <Reactions reactions={reactions} />
-            </a>
-          )}
-          <div className={styles.postInfo}>
-          <span className={styles.postData}>
-            <TimePublished date={oldDate || createdAt} align="right"/>
-
-            {socialMessages?.length ? <USyndication socialMessages={socialMessages} /> : null}
-            {
-              tags && <Tags tags={tags} size="sm" align="right" />
-            }
-            <Link className={styles.slug} href={url} prefetch={false}>
+      )}
+      {showTitle && (
+        <Link className={cn('p-name', name.title)} href={url}>
+          {title}
+        </Link>
+      )}
+      <div className="e-content">
+        <Mdx source={cut < 0 ? content : content.slice(0, cut)} />
+        {cut >= 0 && <Link href={url}>Читать далее...</Link>}
+      </div>
+      <div className={styles.infoWrapper}>
+        <div className={styles.postInfo}>
+          <div className={styles.postData}>
+            <time className={cn('dt-published', dates.timeCaption)} dateTime={date}>
+              {date.slice(0, 10).split('-').reverse().join('/')}
+            </time>
+            {syndication && (
+              <span className={syndicated.wrapper}>
+                Пост в{' '}
+                <a href={syndication.url} className="u-syndication">
+                  {syndication.title}
+                </a>
+              </span>
+            )}
+            <Tags tags={tags} small />
+            <Link href={url} className={cn('u-url', styles.slug)}>
               {url}
             </Link>
-          </span>
-            <HCard
-              showCredentials={false}
-              isAuthor={true}
-              className={styles.author}
-            />
+          </div>
+          <div className={cn('h-card p-author', author.author, styles.author)}>
+            <a className={cn('u-url', author.imageWrapper)} href="/">
+              <img
+                src="/avatar.jpeg"
+                alt="Tatiana Leonteva"
+                width="48"
+                height="48"
+                className="u-photo"
+              />
+            </a>
           </div>
         </div>
-      </NotesContent>
-      {comments && <Comments comments={comments} />}
-    </>
+      </div>
+    </article>
   );
 }

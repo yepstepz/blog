@@ -1,0 +1,60 @@
+---
+title: Заметки по стримингу m.vk.com
+showTitle: true
+date: '2024-05-23T12:00:00.000Z'
+lastEdit: '2025-01-13T17:07:03.404Z'
+tags:
+  - speech
+published: true
+---
+Немного ссылок и текста для доклада.
+
+**Слайды 10-18**, про kPHP и что это такое: [видео](https://youtu.be/XO9bxnJwYU4?si=WiELiXrfk9qxZSIu&t=1276.)
+
+**Слайды 21-30**. [Дока developer.mozilla](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Transfer-Encoding) про Transfer Encoding: chunked (Далее TEC)
+
+**Слайды 31-16.**
+
+- Node [посылает](https://nodejs.org/api/http.md) TEC если не указано обратного
+- Node для чанков использует .write() + .end(). Express использует send(). Чем отличается? [Стаковерфлоу](https://stackoverflow.com/questions/21749590/difference-between-response-send-and-response-write-in-node-js) *(спойлер: express.send() = write() + end())*.
+- У php есть методы php::flush и php::ob\_flush [https://stackoverflow.com/a/4191417](https://stackoverflow.com/a/4191417)
+
+{/* more */}
+
+**Слайды 36-39.** Про то, как [решали](https://youtu.be/XO9bxnJwYU4?si=5mp4FWcCS_5RnyY6&t=1055) проблемы на бекенде с TEC
+
+**Слайд 41.** Еще раз, доклад Александра Кирсанова про устройство VK и про kPHP. [Ссылка](https://youtu.be/XO9bxnJwYU4?si=GlcpVUxAsJBgKeQh).
+
+**Слайд 53-60.** В докладе упоминаю скрипты с атрибутами async, defer. На всякий, [прикладываю](https://doka.guide/html/defer-async/) напоминание.
+
+**Слайды 61-77.** Мы используем Webpack для того чтобы собирать скрипты в определенном порядке, а для подключения к странице используем самоличный Static Manager (далее – SM). SM отдает строку, которая вставляется в `<head>`.
+
+**Слайд 90.** Персонаж из [игры](https://michailremmele.github.io/alumnus-of-darkness/) The Alumnus of Darkness.
+
+**Слайд 96-100.** Инструмент [webpagetest](https://www.webpagetest.org/)
+
+**Слайды 105-109.**
+
+- В докладе часто упоминаются [HTTPHeader’ы](https://developer.mozilla.org/en-US/docs/Glossary/HTTP_header)
+- В пхп хэдеры проставляются в коде через функцию [header()](https://www.php.net/manual/en/function.header.php). В доке по ссылке пример с хэдерами с редиректами, которые вызывали наибольшую фрустрацию при разработке.
+
+**Слайд 111.** [Дока](https://www.w3schools.com/tags/att_meta_http_equiv.asp) по мета-тегу с редиректом
+
+**Слайд 124.** Кто такие VK Tester’ы которые тестирует фичи до того как они попадут в прод? Ответ [здесь](https://vk.com/testers).
+
+**Слайд 148.** Про [ReportingAPI](https://developer.chrome.com/docs/capabilities/web-apis/reporting-api) для Хромиума. Как логировать краши браузера.
+
+**Слайд 157.** Как ускоряли мобильную версию m.vk.com. [Ссылка](https://www.youtube.com/watch?v=O09Scq9DFss) на доклад.
+
+**Слайд 158.** Концепция web vitals из [доклада](https://youtu.be/O09Scq9DFss?si=PVNPlDICGds4kzxI&t=454).
+
+**Слайды 161-175.** Когда график идет вниз – это хорошо! Время уменьшается. Слева шкала в секундах.
+
+**Слайд 194.** GraphQL + Relay. Почитать про Relay: [https://relay.dev/](https://relay.dev/)
+
+**Слайд 198.**
+
+- [Почитать](https://httptoolkit.com/blog/http-wtf/) про HTTP разное. Например, trailers.
+- [Почитать](https://blog.codavel.com/http2-multiplexing) про multiplexing
+
+**Презентация:** [https://yepstepz.io/codefest-05-24/CodeFest\_may\_2024\_Leonteva.pdf](/codefest-05-24/CodeFest_may_2024_Leonteva.pdf)

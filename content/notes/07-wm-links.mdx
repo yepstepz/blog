@@ -1,0 +1,71 @@
+---
+title: Webmentions – ссылки из доклада
+showTitle: true
+date: '2024-02-17T12:00:00.000Z'
+lastEdit: '2025-01-12T16:46:09.072Z'
+tags: []
+published: true
+---
+У вас есть сайт? Поздравляю, вы без пяти секунд член инди-веб [коммьюнити](https://indieweb.org/). У этого сообщества есть свои [принципы](https://indieweb.org/principles).
+
+Мы будем пользоваться произведением инди-веба – вебменшенами.
+
+## Webmention: что это
+
+Это такая договоренность, описанная на [W3C](https://www.w3.org/TR/webmention/), о том, как уведомлять любого, чей URL упоминается на вашем сайте.
+
+Есть Open Source инструменты для вебменшенов Это [webmention.io](https://webmention.io/) и [Brid.gy](https://brid.gy/).
+
+{/* more */}
+
+Например, [Aaron Parecki](https://aaronparecki.com/), большой энтузиаст независимого интернета, активно принимает уведомления от других людей и отображает их у себя комментариями на сайте.
+
+Пример: [здесь](https://aaronparecki.com/2023/04/10/7/cabinets) он спрашивает про кухонные шкафчики, а ему со своего сайта отвечает пользователь [gRegorLove](https://gregorlove.com/2023/04/blue-and-white-stripes/).
+
+## Микроформаты
+
+Как сервер webmention.io понимает, что из ответа gRegorLove комментарий, а что – аватарка? С помощью [микроформатов](https://microformats.org/). Микроформаты – классы в верстке. Первая версия такого контракта разметки используется поисковиками.
+
+Посмотреть первую версию:
+
+- [Дока developer.mozilla.org](https://developer.mozilla.org/en-US/docs/Web/HTML/microformats);
+- [Smashing Magazine](https://www.smashingmagazine.com/2007/05/microformats-what-they-are-and-how-to-use-them/);
+- [На сайте гугла](https://developers.google.com/search/blog/2010/01/introducing-new-rich-snippets-format).
+
+Но мы будем использовать [вторую](https://microformats.org/wiki/microformats2) версию. Она современнее.
+
+Нам нужно разметить наш комментарий классом h-entry. Все, что можно положить внутрь, расписано в этой [документации](https://microformats.org/wiki/h-entry). Такую разметку может и должен понимать любой сервер с вебменшенами.
+
+Реакции на посты другого человека могут быть разными – ответ, лайк, репост, закладка… Больше о типах можно узнать [здесь](https://indieweb.org/responses).
+
+## Bridgy: постим в соц. сети
+
+Отвечать можно не только со своего сайта, но и в соц. Сетях. Для этого будем использовать [бриджи](https://brid.gy/). Бриджи использует [POSSE](https://indieweb.org/POSSE) – пости у себя, копируй везде. Но автоматизированное.
+
+Мои примеры интеграции моего сайта с бриджи:
+
+[Сайт](/notes/04-openlibrary-proposal) -> [GitHub](https://github.com/snarfed/bridgy/issues/1633)
+
+[Сайт](/notes/01-first-note) -> [Mastodon](https://techhub.social/@yepstepz/111532816082291430) (пост на мастодонте не отредактированный… контент отличается)
+
+Я получила комментарии ([гитхаб](https://github.com/snarfed/bridgy/issues/1633#issuecomment-1862030779), [мастодон](https://techhub.social/@yepstepz/111532822766469437)) и отобразила их у себя на сайте ([здесь](/notes/04-openlibrary-proposal#comments) и [здесь](/notes/01-first-note#comments)).
+
+## Заключение
+
+А где российский сегмент?
+
+- Для VK используем [открытое API](https://dev.vk.com/ru/api/posts). Вот, статья на [хабре](https://habr.com/ru/articles/657569/);
+- [IFTTT](https://ifttt.com/connect/email/telegram) поможет настроить публикацию в телеграм из RSS сайта, а потом и отправить пост на почту рассылкой;
+- Для Дзена запускаем в телеграм [бота](https://vc.ru/media/319617-yandeks-dzen-zapustil-bota-dlya-krosspostinga-iz-telegram-kanalov-v-blogi-na-platforme);
+- Комментарии можно собирать [ботами](https://core.telegram.org/bots/api) телеграма. Внимание! Раскрывать персональные данные людей из мессенджера не стоит. Желательно скрывать фотографии, контакты и ники. Спасибо за внимание.
+
+Вариантов масса. Придется чуть пописать код. На то мы и программисты.
+
+### Что ещё
+
+Необязательно отображать упоминания комментариями.
+
+- Люди играют в [крестики-нолики](https://jamesg.blog/tic-tac-toe/3/), а также и в другие [игры](https://indieweb.org/games);
+- Ставят звездочки на гитхабе и добавляют чужие статьи в закладки;
+- Пишут я не приду с помощью [RSVP](https://indieweb.org/rsvps);
+- И многое, многое, многое другое.

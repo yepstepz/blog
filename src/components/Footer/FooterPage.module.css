@@ -30,3 +30,12 @@
   text-align: center;
   padding-top: calc(var(--default-size) * 4);
 }
+
+@media (max-width: 900px) {
+  .socials__icon {
+    padding: 12px;
+  }
+  .socials__item:not(:last-child) {
+    margin-right: 0;
+  }
+}

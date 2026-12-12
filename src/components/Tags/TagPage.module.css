@@ -1,0 +1,60 @@
+.tags {
+  display: flex;
+  list-style: none;
+  position: relative;
+  left: calc(var(--default-size) * 2 * -1);
+  margin: 0;
+  padding: 0;
+}
+
+.tag a {
+  padding: calc(var(--default-size) * 2);
+  text-decoration: none;
+  display: inline-block;
+}
+
+.tagsSm a {
+  padding: 0 var(--default-size);
+  font-size: calc(var(--default-size) * 4);
+}
+
+.tagsRight {
+  justify-content: flex-end;
+  left: 0;
+}
+
+.tags {
+  flex-wrap: wrap;
+}
+.tag[data-tag='life'] {
+  --ink: var(--medium-orchid);
+}
+.tag[data-tag='me'] {
+  --ink: var(--pure-apple);
+  --paper: var(--light-lime);
+  --hover: var(--ink);
+}
+.tag[data-tag='javascript'] {
+  --ink: var(--ochre);
+  --paper: var(--pale-canary);
+  --hover: var(--dark-violet);
+}
+.tag[data-tag='tech'],
+.tag[data-tag='github'] {
+  --ink: var(--burnt-orange);
+}
+.tag[data-tag='work'] {
+  --ink: var(--hot-pink);
+}
+.tag[data-tag='bookshelf'] {
+  --ink: var(--teal);
+  --paper: var(--light-cyan);
+  --hover: var(--ink);
+}
+.tag a {
+  color: var(--ink, var(--main-font));
+}
+.tag a:hover {
+  color: var(--hover, var(--white));
+  background: var(--paper, var(--ink, var(--accent-color)));
+}

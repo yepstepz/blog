@@ -1,0 +1,44 @@
+pre {
+  overflow: auto;
+  padding: 1em;
+  font-size: 0.85em;
+  line-height: 1.5;
+  background-color: var(--highlight-background-color);
+  border: 1px solid var(--highlight-border-color);
+  border-radius: 6px;
+  --comment: #507052;
+  --keyword: #0000c0;
+  --string: #a31515;
+  --entity: #795e26;
+  --property: #0451a5;
+}
+
+html[data-theme='dark'] pre {
+  --comment: #80ae75;
+  --keyword: #71b6ef;
+  --string: #ce9178;
+  --entity: #dcdcaa;
+  --property: #9cdcfe;
+}
+
+.token.comment {
+  color: var(--comment);
+}
+.token.keyword,
+.token.tag,
+.token.boolean {
+  color: var(--keyword);
+}
+.token.string,
+.token.attr-value {
+  color: var(--string);
+}
+.token.function,
+.token.class-name {
+  color: var(--entity);
+}
+.token.attr-name,
+.token.number,
+.token.property {
+  color: var(--property);
+}

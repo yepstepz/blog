@@ -56,27 +56,28 @@
 }
 
 .slug {
-  width: 180px;
   display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
-.commentsButton {
-  text-decoration: none;
-  border: 1px solid var(--page-caption-border);
-  padding: var(--default-size);
-  border-radius: var(--default-size);
-  display: block;
+.postInfo,
+.postData {
+  min-width: 0;
+  max-width: 100%;
 }
 
-.commentsButton:hover {
-  background: var(--embedded-item-bg);
+@media (max-width: 600px) {
+  .wrapper {
+    padding: 14px 16px;
+  }
+
+  .slug {
+    margin-top: 6px;
+  }
 }
 
 @media (max-width: 900px) {
-  .author {
+  .postInfo .author {
     display: none;
   }
 

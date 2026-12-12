@@ -1,43 +1,34 @@
-import React from 'react';
-import cn from 'classnames';
+import Link from 'next/link';
+import { ThemeSwitcher } from '../ThemeSwitcher';
 import styles from './Header.module.css';
 
-import { ThemeSwitcher } from '../Partials/ThemeSwitcher';
-import Link from 'next/link';
+const links = [
+  ['/', 'Main'],
+  ['/posts', 'Посты'],
+  ['/notes', 'Заметки'],
+  ['/now', 'Я сейчас'],
+];
 
-// @ts-ignore
-const MenuItem = ({ name, link }) => (
-  <li
-    className={cn(
-      'top-menu__item top-menu-item top-menu-item--home',
-      styles.topMenuItem
-    )}
-  >
-    <Link prefetch={false} href={link}>
-      {name}
-    </Link>
-  </li>
-);
-
-export default function Header() {
+export function Header() {
   return (
     <header>
-      <div className={cn('container', styles.innerHeader)}>
-        <Link href="/" className={styles.logo} prefetch={false}>
+      <div className={`container ${styles.innerHeader}`}>
+        <Link href="/" className={styles.logo}>
           <span className={styles.logoType}>BLOG</span>.yepstepz.io
         </Link>
         <div className={styles.secondaryLine}>
-          <nav className={cn(styles.navigation, 'main-navigation navigation')}>
-            <ul className={cn(styles.topMenu)}>
-              <MenuItem name="Main" link="/" />
-              <MenuItem name="Посты" link="/posts" />
-              <MenuItem name="Заметки" link="/notes" />
-              <MenuItem name="Я сейчас" link="/now" />
+          <nav aria-label="Основное меню">
+            <ul className={styles.topMenu}>
+              {links.map(([href, label]) => (
+                <li className={styles.topMenuItem} key={href}>
+                  <Link href={href} prefetch={false}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
-          <div className="desktop-theme-switcher">
-            <ThemeSwitcher />
-          </div>
+          <ThemeSwitcher />
         </div>
       </div>
     </header>
