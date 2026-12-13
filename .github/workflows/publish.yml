@@ -1,0 +1,44 @@
+name: Publish blog
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blog-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'yepstepz/blog' && github.ref == 'refs/heads/main' && !github.event.deleted
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 25
+    steps:
+      - name: Publish main
+        shell: bash
+        env:
+          BLOG_HOST: ${{ secrets.BLOG_HOST }}
+          BLOG_HOST_KEY: ${{ secrets.BLOG_HOST_KEY }}
+          BLOG_ACTIONS_KEY: ${{ secrets.BLOG_ACTIONS_KEY }}
+          REPO_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${BLOG_HOST:?}" "${BLOG_HOST_KEY:?}" "${BLOG_ACTIONS_KEY:?}" "${REPO_TOKEN:?}"
+          [[ "$BLOG_HOST" =~ ^[0-9.]+$ ]]
+          [[ "$BLOG_HOST_KEY" == 'ssh-ed25519 '* && "$BLOG_HOST_KEY" != *$'\n'* ]]
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          printf '%s\n' "$BLOG_ACTIONS_KEY" > "$temp/key"
+          unset BLOG_ACTIONS_KEY
+          printf 'blog-vds %s\n' "$BLOG_HOST_KEY" > "$temp/hosts"
+          printf '%s\n' "$REPO_TOKEN" | ssh -F /dev/null -T -i "$temp/key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityAgent=none \
+            -o StrictHostKeyChecking=yes -o HostKeyAlias=blog-vds \
+            -o UserKnownHostsFile="$temp/hosts" -o GlobalKnownHostsFile=/dev/null \
+            -o ConnectTimeout=15 -o ServerAliveInterval=30 \
+            "deploy@$BLOG_HOST" "publish $GITHUB_SHA"

@@ -27,6 +27,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru" data-theme="light" suppressHydrationWarning>
       <head>
+        <link rel="webmention" href={`https://webmention.io/${origin.hostname}/webmention`} />
         <script dangerouslySetInnerHTML={{ __html: initTheme }} />
         <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Блог yepstepz.io" />
         <link rel="alternate" type="application/rss+xml" href="/rss/posts" title="Посты" />

@@ -1,0 +1,29 @@
+.comments {
+  margin-block: 40px;
+  overflow-wrap: anywhere;
+}
+
+.comments ul {
+  padding: 0;
+  list-style: none;
+}
+
+.comments li {
+  margin-block: 32px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  white-space: normal;
+}
+
+.meta time {
+  color: var(--accent-color);
+}

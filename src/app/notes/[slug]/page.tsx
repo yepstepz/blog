@@ -1,3 +1,4 @@
+import { Comments } from '@/components/Comments';
 import { getEntries, getEntry } from '@/lib/content';
 import { entryMetadata } from '@/lib/site';
 import { StructuredData } from '@/components/Article/StructuredData';
@@ -6,6 +7,7 @@ import { Note } from '@/components/Note';
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return getEntries('notes').map(({ slug }) => ({ slug }));
@@ -22,13 +24,16 @@ export default async function SingleNote({ params }: Props) {
     <>
       <StructuredData entry={note} />
       <Note note={note} />
-      {discussion && (
-        <p id="comments">
-          <a href={discussion.url} rel="noreferrer">
-            Обсуждение в {discussion.service}
-          </a>
-        </p>
-      )}
+      <div id="comments">
+        <Comments path={'/notes/' + note.slug} />
+        {discussion && (
+          <p>
+            <a href={discussion.url} rel="noreferrer">
+              Обсуждение в {discussion.service}
+            </a>
+          </p>
+        )}
+      </div>
     </>
   );
 }

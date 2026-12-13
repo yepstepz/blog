@@ -1,3 +1,4 @@
+import { Comments } from '@/components/Comments';
 import { getEntries, getEntry } from '@/lib/content';
 import { entryMetadata } from '@/lib/site';
 import { StructuredData } from '@/components/Article/StructuredData';
@@ -5,6 +6,7 @@ import { Mdx } from '@/components/Mdx';
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return getEntries('posts').map(({ slug }) => ({ slug }));
@@ -30,6 +32,9 @@ export default async function Post({ params }: Props) {
       </div>
       <div className="page__content block-article e-content">
         <Mdx source={post.content} />
+      </div>
+      <div id="comments">
+        <Comments path={'/posts/' + post.slug} />
       </div>
     </article>
   );

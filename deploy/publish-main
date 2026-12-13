@@ -1,0 +1,143 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+export LC_ALL=C
+
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+engine() { docker --context rootless "$@"; }
+
+[[ $(id -un) == deploy ]] || fail 'Run as deploy'
+state="$HOME/.local/share/blog"
+archive="$state/webmentions.json"
+repo="$state/source.git"
+active=vds-blog-3100
+probe=vds-blog-3101
+previous=vds-blog-previous
+label=blog.vds.host
+host=yepstepz.io
+
+validate_archive() {
+  python3 - "$1" <<'PY'
+import json, sys
+with open(sys.argv[1]) as f:
+    data = json.load(f)
+if not isinstance(data, list) or len(data) < 10:
+    sys.exit('Incomplete Webmentions archive')
+PY
+}
+
+if [[ ${1:-} == install && -z ${SSH_ORIGINAL_COMMAND:-} ]]; then
+  for tool in docker curl python3 git flock; do
+    command -v "$tool" >/dev/null || fail "Missing $tool"
+  done
+  mkdir -p "$state" "$HOME/.local/bin"
+  if [[ ! -e $archive ]]; then
+    source_id=$(engine create blog:initial)
+    trap 'engine rm "$source_id" >/dev/null' EXIT
+    engine cp "$source_id:/app/content/webmentions.json" "$archive.tmp"
+    validate_archive "$archive.tmp"
+    chmod 600 "$archive.tmp"
+    mv "$archive.tmp" "$archive"
+  fi
+  validate_archive "$archive"
+  [[ -d $repo ]] || git init --quiet --bare "$repo"
+  install -m 700 "$0" "$HOME/.local/bin/publish-blog"
+  printf 'Ready: %s\n' "$HOME/.local/bin/publish-blog"
+  exit 0
+fi
+
+[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^publish\ ([0-9a-f]{40})$ ]] || fail 'Expected publish and a commit ID'
+revision=${BASH_REMATCH[1]}
+[[ -d $repo && -f $archive ]] || fail 'Run install first'
+exec 9>"$state/lock"
+flock -w 1200 9
+validate_archive "$archive"
+(
+  IFS= read -rt 15 BLOG_TOKEN
+  [[ -n $BLOG_TOKEN ]] || fail 'Missing GitHub token'
+  export BLOG_TOKEN GIT_TERMINAL_PROMPT=0
+  git --git-dir="$repo" -c credential.helper= \
+    -c 'credential.helper=!f() { if test "$1" = get; then printf "username=x-access-token\npassword=%s\n" "$BLOG_TOKEN"; fi; }; f' \
+    fetch --quiet --depth=1 --no-recurse-submodules --no-tags \
+    https://github.com/yepstepz/blog.git +refs/heads/main:refs/heads/main
+)
+exec </dev/null
+source_git() { git --git-dir="$repo" "$@"; }
+if [[ $(source_git rev-parse refs/heads/main) != "$revision" ]]; then
+  printf 'Skipped a superseded push.\n'
+  exit 0
+fi
+
+for name in "$active" "$probe" "$previous"; do
+  if engine container inspect "$name" >/dev/null 2>&1; then
+    [[ $(engine inspect -f '{{index .Config.Labels "blog.vds.host"}}' "$name") == "$host" ]] ||
+      fail "Unrelated container: $name"
+  fi
+done
+
+if source_git ls-tree -r --name-only "$revision" -- content public src |
+    grep -Ei '(^|/)(\.env[^/]*|webmentions\.json|[^/]*\.(sql|dump|key|pem|p12))$' >&2; then
+  fail 'Unexpected file in build context'
+fi
+source_git archive --format=tar --prefix=content/ --add-file="$archive" --prefix= \
+  "$revision" -- deploy/Dockerfile package.json package-lock.json next.config.ts tsconfig.json content public src |
+  engine build --pull -f deploy/Dockerfile --build-arg "HOME_URL=https://$host" \
+    --label "org.opencontainers.image.revision=$revision" -t blog:candidate -
+image=$(engine image inspect -f '{{.Id}}' blog:candidate)
+
+launch() {
+  engine run --detach --name "$1" --label "$label=$host" --restart "$3" \
+    --security-opt=no-new-privileges --cap-drop=ALL \
+    --log-opt max-size=10m --log-opt max-file=3 \
+    -p "127.0.0.1:$2:3000" "$image"
+}
+
+healthy() {
+  local path code attempt ok
+  for attempt in {1..25}; do
+    ok=yes
+    for path in / /rss.xml /sitemap.xml; do
+      code=$(curl -s --max-time 4 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$1$path") || code=000
+      if [[ $code != 200 ]]; then ok=no; break; fi
+    done
+    if [[ $ok == yes ]]; then return 0; fi
+    sleep 1
+  done
+  return 1
+}
+
+exists() { engine container inspect "$1" >/dev/null 2>&1; }
+if exists "$probe"; then engine rm -f "$probe" >/dev/null; fi
+trap 'engine rm -f "$probe" >/dev/null || true' EXIT
+launch "$probe" 3101 no
+healthy 3101 || fail 'Candidate failed health checks'
+engine rm -f "$probe" >/dev/null
+trap - EXIT
+
+restore() {
+  local status=$?
+  trap - EXIT
+  if exists "$active"; then engine rm -f "$active" >/dev/null; fi
+  if [[ $backup == yes ]]; then
+    engine rename "$previous" "$active"
+    engine start "$active"
+    healthy 3100 || fail 'Rollback failed health checks'
+    printf 'Previous release restored.\n' >&2
+  fi
+  exit "$status"
+}
+
+backup=no
+if exists "$active"; then
+  if exists "$previous"; then engine rm "$previous" >/dev/null; fi
+  engine rename "$active" "$previous"
+  backup=yes
+elif exists "$previous"; then
+  backup=yes
+fi
+trap restore EXIT
+if [[ $backup == yes ]]; then engine stop -t 10 "$previous" >/dev/null; fi
+launch "$active" 3100 unless-stopped
+healthy 3100 || fail 'Release failed health checks'
+trap - EXIT
+printf 'Published %s on 127.0.0.1:3100\n' "$revision"
