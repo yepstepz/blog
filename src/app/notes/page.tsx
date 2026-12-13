@@ -1,9 +1,9 @@
-import { getEntries } from '@/lib/content';
 import { metadataFor } from '@/lib/site';
-import { Note } from '@/components/Note';
+import { NoteFeed } from '@/components/NoteFeed';
 
+export const revalidate = 300;
 export const metadata = metadataFor('Заметки', '/notes', 'Короткие заметки из блога');
 
 export default function Notes() {
-  return getEntries('notes').map((note) => <Note key={note.slug} note={note} preview />);
+  return <NoteFeed feed="notes" />;
 }

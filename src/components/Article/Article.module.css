@@ -4,7 +4,9 @@
   padding: calc(var(--default-size) * 2) 0;
   border-bottom: thin dotted var(--page-caption-border);
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 0.6em;
 }
 
 .shortWrapper a {
@@ -13,26 +15,25 @@
 
 .date {
   color: var(--page-caption);
+  flex-shrink: 0;
+}
+
+.info {
+  display: flex;
+  gap: calc(var(--default-size) * 2);
+  align-items: center;
 }
 
 @media (max-width: 600px) {
   .shortWrapper {
     flex-direction: column-reverse;
-  }
-
-  .date {
-    margin-bottom: calc(var(--default-size) * 2);
-  }
-}
-
-.shortWrapper {
-  gap: 0.6em;
-}
-.date {
-  flex-shrink: 0;
-}
-@media (max-width: 600px) {
-  .shortWrapper {
+    align-items: stretch;
     gap: 0;
+  }
+
+  .shortWrapper .info {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    margin-bottom: calc(var(--default-size) * 2);
   }
 }

@@ -60,3 +60,9 @@
     flex-shrink: 0;
   }
 }
+
+@media (max-width: 380px) {
+  .TogglerEmotion {
+    display: none;
+  }
+}

@@ -6,12 +6,13 @@ const links = [
   ['/', 'Main'],
   ['/posts', 'Посты'],
   ['/notes', 'Заметки'],
+  ['/devlog', 'Девлог'],
   ['/now', 'Я сейчас'],
 ];
 
 export function Header() {
   return (
-    <header>
+    <header className={styles.header}>
       <div className={`container ${styles.innerHeader}`}>
         <Link href="/" className={styles.logo}>
           <span className={styles.logoType}>BLOG</span>.yepstepz.io

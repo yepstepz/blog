@@ -5,7 +5,6 @@ import { StructuredData } from '@/components/Article/StructuredData';
 import { Mdx } from '@/components/Mdx';
 
 type Props = { params: Promise<{ slug: string }> };
-export const dynamicParams = false;
 export const revalidate = 300;
 
 export function generateStaticParams() {

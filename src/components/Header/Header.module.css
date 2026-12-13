@@ -23,6 +23,8 @@
 
 .topMenu {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--default-size) * 4);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -33,10 +35,7 @@
   text-decoration: none;
   padding: var(--default-size) 0;
   display: block;
-}
-
-.topMenuItem:not(:last-child) {
-  margin-right: calc(var(--default-size) * 4);
+  white-space: nowrap;
 }
 
 .topMenuItem:hover a {
@@ -45,6 +44,7 @@
 
 .secondaryLine {
   display: flex;
+  column-gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
@@ -59,35 +59,36 @@
 }
 
 @media (max-width: 600px) {
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--bg-color);
+  }
+
   .logo {
     display: none;
   }
 
   .innerHeader {
     border-bottom: 1px solid var(--accent-color);
-    margin-bottom: calc(var(--default-size) * 4);
-    left: 0;
-    right: 0;
-    position: fixed;
-    top: 0;
-    background: var(--bg-color);
-    z-index: 3;
-
     padding: 4px 1rem;
   }
 }
 
-@media (max-width: 414px) {
+@media (max-width: 450px) {
   .innerHeader {
     padding: 4px 12px;
   }
+
+  .topMenu {
+    column-gap: 8px;
+    font-size: clamp(0.8125rem, 3.8vw, 1rem);
+  }
 }
 
-@media (max-width: 370px) {
-  .topMenuItem:not(:last-child) {
-    margin-right: 10px;
-  }
-  .topMenu {
-    font-size: 14px;
+@media (max-width: 350px) {
+  .innerHeader {
+    padding: 4px 8px;
   }
 }

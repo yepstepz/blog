@@ -38,6 +38,7 @@
 
 .infoWrapper {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   font-size: calc(var(--default-size) * 4);
   justify-content: space-between;
@@ -79,11 +80,6 @@
 @media (max-width: 900px) {
   .postInfo .author {
     display: none;
-  }
-
-  .infoWrapper {
-    flex-direction: column;
-    align-items: flex-end;
   }
 
   .postData {

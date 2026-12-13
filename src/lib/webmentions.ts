@@ -1,8 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { cache } from 'react';
+import type { Entry } from './content';
+import { origin } from './site';
 
 type Mention = {
   id: number;
+  target: string;
   url: string;
   author: string;
   profile: string;
@@ -22,13 +26,12 @@ function httpUrl(value: unknown) {
   if (url.protocol === 'https:' || url.protocol === 'http:') return url;
 }
 
-function parseMention(value: unknown, target: string): Mention | undefined {
+function parseMention(value: unknown): Mention | undefined {
   const item = object(value);
   if (item['wm-private'] !== undefined && item['wm-private'] !== false) return;
   const page = httpUrl(item['wm-target']);
   if (!page) return;
   page.hash = '';
-  if (page.href.replace(/\/$/, '') !== target) return;
 
   const id = item['wm-id'];
   const source = httpUrl(item.url) ?? httpUrl(item['wm-source']);
@@ -42,6 +45,7 @@ function parseMention(value: unknown, target: string): Mention | undefined {
   const text = object(item.content).text;
   return {
     id,
+    target: page.href.replace(/\/$/, ''),
     url: source.href,
     author: typeof author.name === 'string' && author.name.trim() ? author.name.slice(0, 256) : profile.hostname,
     profile: profile.href,
@@ -51,19 +55,21 @@ function parseMention(value: unknown, target: string): Mention | undefined {
   };
 }
 
-function archive(): unknown[] {
+const archive = cache((): unknown[] => {
   try {
     return JSON.parse(readFileSync(join(process.cwd(), 'content/webmentions.json'), 'utf8'));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw error;
   }
-}
+});
 
-async function incoming(target: string): Promise<unknown[]> {
+async function incoming(targets: string[]): Promise<unknown[]> {
   if (process.env.WEBMENTIONS_LIVE !== '1') return [];
   const url = new URL('https://webmention.io/api/mentions.jf2');
-  url.searchParams.set('target', target);
+  for (const target of targets) {
+    url.searchParams.append(targets.length === 1 ? 'target' : 'target[]', target);
+  }
   url.searchParams.set('per-page', '1000');
   try {
     const response = await fetch(url, {
@@ -79,11 +85,27 @@ async function incoming(target: string): Promise<unknown[]> {
   }
 }
 
-export async function getMentions(target: string) {
-  const byId = new Map<number, Mention>();
-  for (const value of [...archive(), ...await incoming(target)]) {
-    const mention = parseMention(value, target);
-    if (mention) byId.set(mention.id, mention);
+async function mentionsByTarget(targets: string[]) {
+  const grouped = new Map(targets.map((target) => [target, new Map<number, Mention>()]));
+  const requests = [];
+  for (let i = 0; i < targets.length; i += 20) {
+    requests.push(incoming(targets.slice(i, i + 20)));
   }
-  return [...byId.values()].sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || a.id - b.id);
+  for (const value of [...archive(), ...(await Promise.all(requests)).flat()]) {
+    const mention = parseMention(value);
+    if (mention) grouped.get(mention.target)?.set(mention.id, mention);
+  }
+  return grouped;
+}
+
+export async function getCommentCounts(entries: Entry[]) {
+  const urls = entries.map(({ section, slug }) => new URL(`/${section}/${slug}`, origin).href);
+  const grouped = await mentionsByTarget(urls);
+  return new Map(entries.map((entry, i) => [entry, grouped.get(urls[i])?.size ?? 0]));
+}
+
+export async function getMentions(target: string) {
+  const grouped = await mentionsByTarget([target]);
+  return Array.from(grouped.get(target)?.values() ?? [])
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || a.id - b.id);
 }

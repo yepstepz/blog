@@ -2,6 +2,7 @@ import cn from 'classnames';
 import Link from 'next/link';
 import type { Entry } from '@/lib/content';
 import { Mdx } from '../Mdx';
+import { CommentLink } from '../Comments';
 import { Tags } from '../Tags';
 import styles from './Note.module.css';
 import author from './h-card.module.css';
@@ -10,9 +11,9 @@ import name from './p-name.module.css';
 import replies from './in-reply-to.module.css';
 import syndicated from './u-syndication.module.css';
 
-type Props = { note: Entry; embedded?: boolean; preview?: boolean };
+type Props = { note: Entry; embedded?: boolean; preview?: boolean; commentCount?: number };
 
-export function Note({ note, embedded, preview }: Props) {
+export function Note({ note, embedded, preview, commentCount }: Props) {
   const { title, showTitle, slug, date, content, reply, syndication, tags } = note;
   const url = '/notes/' + slug;
   const cut = preview ? content.indexOf('{/* more */}') : -1;
@@ -42,6 +43,7 @@ export function Note({ note, embedded, preview }: Props) {
         {cut >= 0 && <Link href={url}>Читать далее...</Link>}
       </div>
       <div className={styles.infoWrapper}>
+        {preview && <CommentLink path={url} count={commentCount} />}
         <div className={styles.postInfo}>
           <div className={styles.postData}>
             <time className={cn('dt-published', dates.timeCaption)} dateTime={date}>

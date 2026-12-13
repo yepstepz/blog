@@ -32,6 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Блог yepstepz.io" />
         <link rel="alternate" type="application/rss+xml" href="/rss/posts" title="Посты" />
         <link rel="alternate" type="application/rss+xml" href="/rss/notes" title="Заметки" />
+        <link rel="alternate" type="application/rss+xml" href="/rss/devlog" title="Девлог" />
       </head>
       <body>
         <Header />

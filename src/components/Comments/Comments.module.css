@@ -27,3 +27,21 @@
 .meta time {
   color: var(--accent-color);
 }
+
+.link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--default-size);
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: calc(var(--default-size) * 2);
+}
+
+.link:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--accent-color) 12%, transparent);
+}

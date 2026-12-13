@@ -1,0 +1,50 @@
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-bottom: calc(var(--default-size) * 4);
+}
+
+.heading h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+}
+
+.heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: var(--default-size);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--default-size);
+  margin-top: calc(var(--default-size) * 6);
+}
+
+.pagination > * {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--default-size) * 2);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.pagination a:hover,
+.pagination a:focus-visible {
+  background: var(--embedded-bg);
+}
+
+.pagination [aria-current] {
+  border: 1px solid var(--accent-color);
+  font-weight: bold;
+}

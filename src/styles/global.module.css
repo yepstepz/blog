@@ -1,18 +1,50 @@
-.titleWithButton {
+.feedHeading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: calc(var(--default-size) * 5);
+  gap: calc(var(--default-size) * 2);
+  margin-bottom: calc(var(--default-size) * 2);
 }
 
-@media (max-width: 600px) {
-  .titleWithButton {
-    align-items: start;
-    flex-direction: column;
-    margin-bottom: calc(var(--default-size) * 2);
-  }
+.feedHeading h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 6vw, 1.5rem);
+}
 
-  .titleWithButton h2 {
-    margin-bottom: calc(var(--default-size) * 2);
-  }
+.feedHeading h2 a {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--default-size) * 2);
+  min-height: 44px;
+  color: var(--main-font);
+  text-decoration: none;
+}
+
+.feedHeading h2 a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-color);
+  text-underline-offset: 0.18em;
+}
+
+.feedHeading svg {
+  flex-shrink: 0;
+  color: var(--accent-color);
+}
+
+.rss {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: calc(var(--default-size) * 2);
+}
+
+.rss img {
+  padding: 8px;
+  border-radius: inherit;
+  background-color: color-mix(in srgb, var(--burnt-orange) 10%, transparent);
+}
+
+.rss:is(:hover, :focus-visible) img {
+  background-color: color-mix(in srgb, var(--burnt-orange) 20%, transparent);
 }

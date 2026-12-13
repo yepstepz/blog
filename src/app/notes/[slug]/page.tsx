@@ -6,7 +6,6 @@ import discussions from '../../../../content/discussions.json';
 import { Note } from '@/components/Note';
 
 type Props = { params: Promise<{ slug: string }> };
-export const dynamicParams = false;
 export const revalidate = 300;
 
 export function generateStaticParams() {

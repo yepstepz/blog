@@ -1,12 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { getEntries, getTags } from '@/lib/content';
+import { feeds, getNotePages } from '@/lib/note-feeds';
 import { origin } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     '/',
     '/posts',
-    '/notes',
+    ...feeds.flatMap((feed) => getNotePages(feed).map(({ href }) => href)),
     '/now',
     '/tags',
     ...getTags().map((tag) => '/tags/' + tag),
